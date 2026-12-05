@@ -1641,13 +1641,12 @@ st.header(
 
 section_intro(
     "Espaces prévus pour intégrer les productions des autres membres "
-    "du projet. Ces sections seront complétées lorsque leurs résultats "
-    "seront disponibles."
+    "du projet."
 )
 
 
 with st.expander(
-    "🗺️ Cartographie des infrastructures — contribution du membre 4"
+    "🗺️ Cartographie des infrastructures "
 ):
 
     st.info(
@@ -1658,7 +1657,7 @@ with st.expander(
 
 
 with st.expander(
-    "📈 Analyses complémentaires — contributions des membres"
+    "📈 Analyses complémentaires "
 ):
 
     st.info(
@@ -1675,8 +1674,6 @@ with st.expander(
     st.markdown("#### Documents du projet")
 
     st.markdown("""
-    Cet espace permet de centraliser les documents transmis
-    par les différents membres du groupe :
 
     - Rapports et analyses des membres.
     - Sources officielles et références statistiques.
