@@ -1,5 +1,5 @@
 # ============================================================
-# OBSERVATOIRE DE LA MOBILITÉ — CASABLANCA–SETTAT
+# MOBILITY INSIGHTS — CASABLANCA–SETTAT
 # Application Streamlit | Période d'étude : 2021–2025
 # ============================================================
 
@@ -17,7 +17,7 @@ import plotly.graph_objects as go
 # ============================================================
 
 st.set_page_config(
-    page_title="Mobilité Casablanca–Settat",
+    page_title="MOBILITY INSIGHTS | Casablanca–Settat",
     page_icon="🚆",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -33,52 +33,51 @@ MODE_NAMES = {
     "Autoroute_A3_A31": "Autoroutes A3–A31"
 }
 
-PALETTE = [
-    "#20365F",  # bleu marine
-    "#3977A8",  # bleu principal
-    "#238F91",  # turquoise
-    "#9273AD",  # mauve
-    "#6C8EBF",  # bleu complémentaire
-]
-
+MODE_COLORS = {
+    "Tramway de Casablanca": "#168C83",
+    "Busway de Casablanca": "#54A66B",
+    "Train Casa–Settat": "#F2A541",
+    "Autoroutes A3–A31": "#E4775C",
+}
+PALETTE = list(MODE_COLORS.values()) + ["#173B4D"]
 PLOT_TEMPLATE = "plotly_white"
 
 
 # ============================================================
 # 2. DESIGN CSS
 # ============================================================
-
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --navy: #20365F;
-  --blue: #3977A8;
-  --teal: #238F91;
-  --mauve: #9273AD;
-  --bg: #F3F6FA;
-  --surface: #FFFFFF;
-  --ink: #26344D;
-  --muted: #59677D;
-  --line: #DCE3ED;
-  --grid: #E5EAF2;
+  --navy:#173B4D;
+  --teal:#168C83;
+  --green:#54A66B;
+  --amber:#F2A541;
+  --coral:#E4775C;
+  --ink:#294B57;
+  --muted:#647C80;
+  --line:#DCE8E5;
+  --canvas:#F2F6F5;
 }
 
+/* GENERAL */
 html, body, [class*="css"] {
-  font-family: 'DM Sans', Arial, sans-serif;
-}
-.stApp, [data-testid="stAppViewContainer"] {
-  background: var(--bg) !important;
-  color: var(--ink) !important;
-}
-.block-container {
-  max-width: 1500px;
-  padding-top: 1.6rem;
-  padding-bottom: 3rem;
+  font-family:'DM Sans',Arial,sans-serif;
 }
 
-/* Main text and headings: explicit dark colors to avoid inherited light themes. */
+.stApp {
+  background:var(--canvas)!important;
+  color:var(--ink)!important;
+}
+
+.block-container {
+  max-width:1520px;
+  padding-top:1.8rem;
+  padding-bottom:3rem;
+}
+
 [data-testid="stAppViewContainer"] p,
 [data-testid="stAppViewContainer"] li,
 [data-testid="stAppViewContainer"] label,
@@ -87,184 +86,272 @@ html, body, [class*="css"] {
 [data-testid="stMarkdownContainer"] li,
 [data-testid="stCaptionContainer"],
 [data-testid="stText"],
-.stMarkdown, .stText, .stCaption,
-[data-testid="stMarkdownContainer"] span {
-  color: var(--ink);
+.stMarkdown,.stText,.stCaption {
+  color:var(--ink);
 }
-[data-testid="stCaptionContainer"], .stCaption, .small-muted {
-  color: var(--muted) !important;
+
+[data-testid="stCaptionContainer"],
+.stCaption,.small-muted {
+  color:var(--muted)!important;
 }
-h1, h2, h3, h4, h5, h6,
+
+/* TITLES */
+h1,h2,h3,h4,h5,h6,
 [data-testid="stMarkdownContainer"] h1,
 [data-testid="stMarkdownContainer"] h2,
 [data-testid="stMarkdownContainer"] h3,
 [data-testid="stMarkdownContainer"] h4 {
-  color: var(--navy) !important;
-  font-weight: 750 !important;
-  letter-spacing: -0.25px;
-}
-h2 {
-  border-left: 5px solid var(--teal);
-  padding-left: 13px;
-  margin-top: 1.3rem;
+  color:var(--navy)!important;
+  font-weight:750!important;
+  letter-spacing:-.35px;
 }
 
-/* Sidebar */
-section[data-testid="stSidebar"] {
-  background: linear-gradient(180deg, #20365F 0%, #315B83 100%) !important;
+h2 {
+  border-left:5px solid var(--teal);
+  padding-left:13px;
+  margin-top:1.3rem;
 }
+
+/* SIDEBAR */
+section[data-testid="stSidebar"] {
+  background:linear-gradient(180deg,#173B4D 0%,#102F3D 100%)!important;
+  border-right:1px solid rgba(255,255,255,.08);
+}
+
+/* Sidebar text */
 section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
 section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
 section[data-testid="stSidebar"] p,
 section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] .stCaption,
-section[data-testid="stSidebar"] [data-testid="stMetricLabel"],
-section[data-testid="stSidebar"] [data-testid="stMetricValue"] {
-  color: #FFFFFF !important;
+section[data-testid="stSidebar"] .stCaption {
+  color:#F4FAF8!important;
 }
+
+/* SELECTED OBSERVATIONS METRIC */
+section[data-testid="stSidebar"] div[data-testid="stMetric"] {
+  background:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  border-radius:14px!important;
+  padding:15px!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.10);
+}
+
+section[data-testid="stSidebar"] div[data-testid="stMetricLabel"],
+section[data-testid="stSidebar"] div[data-testid="stMetricLabel"] * {
+  color:#DCEAE8!important;
+  font-weight:600!important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stMetricValue"],
+section[data-testid="stSidebar"] div[data-testid="stMetricValue"] * {
+  color:#FFFFFF!important;
+  font-weight:800!important;
+}
+
+/* Sidebar inputs */
 section[data-testid="stSidebar"] [data-baseweb="select"] input,
 section[data-testid="stSidebar"] [data-baseweb="select"] span,
 section[data-testid="stSidebar"] [data-baseweb="input"] input {
-  color: var(--ink) !important;
+  color:var(--ink)!important;
 }
+
 [data-baseweb="popover"] [role="option"],
 [data-baseweb="popover"] [role="option"] * {
-  color: var(--ink) !important;
-  background: #FFFFFF !important;
+  color:var(--ink)!important;
+  background:#FFFFFF!important;
 }
 
-/* KPI cards */
+/* KPI CARDS */
 div[data-testid="stMetric"] {
-  background: var(--surface) !important;
-  border: 1px solid var(--line) !important;
-  border-radius: 15px;
-  padding: 16px 18px;
-  box-shadow: 0 4px 14px rgba(32,54,95,.06);
+  position:relative;
+  background:#FFFFFF!important;
+  border:1px solid var(--line)!important;
+  border-radius:16px;
+  padding:18px 19px;
+  box-shadow:0 5px 18px rgba(23,59,77,.055);
+  overflow:hidden;
 }
+
+div[data-testid="stMetric"]:after {
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:4px;
+  background:var(--teal);
+}
+
 div[data-testid="stMetricLabel"],
 div[data-testid="stMetricLabel"] * {
-  color: var(--muted) !important;
+  color:var(--muted)!important;
+  font-weight:600!important;
 }
+
 div[data-testid="stMetricValue"],
 div[data-testid="stMetricValue"] * {
-  color: var(--navy) !important;
-  font-weight: 800 !important;
+  color:var(--navy)!important;
+  font-weight:800!important;
 }
 
-/* Charts and data tables */
+/* CHARTS */
 div[data-testid="stPlotlyChart"] {
-  background: #FFFFFF !important;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  padding: 8px;
-  box-shadow: 0 4px 14px rgba(32,54,95,.05);
+  background:#FFFFFF!important;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:8px;
+  box-shadow:0 5px 18px rgba(23,59,77,.045);
 }
+
+/* TABLES */
 div[data-testid="stDataFrame"],
 div[data-testid="stTable"] {
-  background: #FFFFFF !important;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
+  background:#FFFFFF!important;
+  border:1px solid var(--line);
+  border-radius:13px;
+  overflow:hidden;
 }
 
-/* Inputs: readable labels, values, placeholders and controls */
+/* FILTERS */
 [data-baseweb="select"] *,
 [data-baseweb="input"] *,
 [data-baseweb="textarea"] *,
 [data-testid="stDateInput"] *,
 [data-testid="stMultiSelect"] * {
-  color: var(--ink);
-}
-input, textarea {
-  color: var(--ink) !important;
-  background: #FFFFFF !important;
-}
-div[data-baseweb="select"] > div {
-  background: #FFFFFF !important;
-  border-color: var(--line) !important;
+  color:var(--ink);
 }
 
-/* Buttons, alerts, expanders and tabs */
-.stDownloadButton button, .stButton button {
-  background: linear-gradient(100deg, var(--blue), var(--teal)) !important;
-  color: #FFFFFF !important;
-  border: 0 !important;
-  border-radius: 10px;
-  font-weight: 700;
+input,textarea {
+  color:var(--ink)!important;
+  background:#FFFFFF!important;
 }
-.stDownloadButton button *, .stButton button * {
-  color: #FFFFFF !important;
+
+div[data-baseweb="select"] > div,
+div[data-baseweb="input"] > div {
+  background:#FFFFFF!important;
+  border-color:#C9DAD5!important;
+  border-radius:11px!important;
 }
-.stDownloadButton button:hover, .stButton button:hover {
-  background: var(--navy) !important;
+
+.stMultiSelect [data-baseweb="tag"] {
+  background:#DDF1ED!important;
+  border-radius:8px!important;
 }
+
+.stMultiSelect [data-baseweb="tag"] * {
+  color:var(--navy)!important;
+}
+
+/* BUTTONS */
+.stDownloadButton button,
+.stButton button {
+  background:linear-gradient(100deg,var(--teal),var(--green))!important;
+  color:#FFFFFF!important;
+  border:0!important;
+  border-radius:11px;
+  font-weight:700;
+  padding:.55rem 1rem;
+}
+
+.stDownloadButton button *,
+.stButton button * {
+  color:#FFFFFF!important;
+}
+
+.stDownloadButton button:hover,
+.stButton button:hover {
+  background:var(--navy)!important;
+}
+
+/* ALERTS */
 div[data-testid="stAlert"] {
-  background: #EAF2F8 !important;
-  border: 1px solid #C9DCEB;
-  border-radius: 12px;
+  background:#EAF3F2!important;
+  border:1px solid #C9DFD9;
+  border-radius:12px;
 }
+
 div[data-testid="stAlert"] *,
 div[data-testid="stAlert"] p {
-  color: var(--ink) !important;
+  color:var(--ink)!important;
 }
+
+/* EXPANDERS */
 div[data-testid="stExpander"] {
-  background: #FFFFFF !important;
-  border: 1px solid var(--line);
-  border-radius: 13px;
+  background:#FFFFFF!important;
+  border:1px solid var(--line);
+  border-radius:13px;
 }
+
 div[data-testid="stExpander"] summary,
 div[data-testid="stExpander"] summary * {
-  color: var(--navy) !important;
-  font-weight: 650;
+  color:var(--navy)!important;
+  font-weight:650;
 }
+
+/* TABS */
 button[data-baseweb="tab"] {
-  color: var(--muted) !important;
-  font-weight: 650;
+  color:var(--muted)!important;
+  font-weight:650;
 }
+
 button[data-baseweb="tab"][aria-selected="true"] {
-  color: var(--teal) !important;
-  border-bottom-color: var(--teal) !important;
+  color:var(--teal)!important;
+  border-bottom-color:var(--teal)!important;
 }
+
+/* SEPARATORS */
 hr {
-  border-color: var(--line);
-  margin: 1.6rem 0;
+  border-color:var(--line);
+  margin:1.6rem 0;
 }
+
+/* TEXT */
 .small-muted {
-  color: var(--muted) !important;
-  font-size: .91rem;
+  color:var(--muted)!important;
+  font-size:.91rem;
 }
+
 .footer {
-  text-align: center;
-  color: var(--muted) !important;
-  font-size: .82rem;
-  padding: 1.5rem 0 .5rem;
+  text-align:center;
+  color:var(--muted)!important;
+  font-size:.82rem;
+  padding:1.5rem 0 .5rem;
 }
+
+/* METHODOLOGY */
 .methodology-section {
-  background: #FFFFFF;
-  border: 1px solid var(--line);
-  border-left: 5px solid var(--teal);
-  border-radius: 12px;
-  padding: 18px 22px;
-  color: var(--ink) !important;
+  background:#FFFFFF;
+  border:1px solid var(--line);
+  border-left:5px solid var(--teal);
+  border-radius:12px;
+  padding:18px 22px;
+  color:var(--ink)!important;
 }
-.methodology-section p, .methodology-section li,
-.methodology-section ul, .methodology-section strong {
-  color: var(--ink) !important;
+
+.methodology-section p,
+.methodology-section li,
+.methodology-section ul,
+.methodology-section strong {
+  color:var(--ink)!important;
 }
-.methodology-section strong, .methodology-section h3 {
-  color: var(--navy) !important;
-  font-weight: 700 !important;
+
+.methodology-section strong,
+.methodology-section h3 {
+  color:var(--navy)!important;
+  font-weight:700!important;
 }
+
 .methodology-section li {
-  margin-bottom: 8px;
-  line-height: 1.6;
+  margin-bottom:8px;
+  line-height:1.6;
 }
+
 .methodology-section ul {
-  padding-left: 25px;
+  padding-left:25px;
 }
+
 </style>
 """, unsafe_allow_html=True)
-
 
 # ============================================================
 # 3. CHARGEMENT ET PRÉPARATION DES DONNÉES
@@ -423,41 +510,41 @@ def style_figure(fig, height=390):
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
         margin=dict(l=65, r=35, t=78, b=75),
-        font=dict(family="DM Sans, Arial, sans-serif", size=13, color="#26344D"),
-        title=dict(font=dict(family="DM Sans, Arial, sans-serif", size=19, color="#20365F")),
+        font=dict(family="DM Sans, Arial, sans-serif", size=13, color="#294B57"),
+        title=dict(font=dict(family="DM Sans, Arial, sans-serif", size=19, color="#173B4D")),
         legend=dict(
-            font=dict(size=12, color="#26344D"),
-            title=dict(font=dict(size=12, color="#20365F")),
+            font=dict(size=12, color="#294B57"),
+            title=dict(font=dict(size=12, color="#173B4D")),
             bgcolor="rgba(255,255,255,0.96)",
-            bordercolor="#DCE3ED",
+            bordercolor="#DCE8E5",
             borderwidth=1,
         ),
         hoverlabel=dict(
             bgcolor="#FFFFFF",
-            bordercolor="#DCE3ED",
-            font=dict(family="DM Sans, Arial, sans-serif", color="#20365F", size=12),
+            bordercolor="#DCE8E5",
+            font=dict(family="DM Sans, Arial, sans-serif", color="#173B4D", size=12),
         ),
     )
     fig.update_xaxes(
         showgrid=True,
-        gridcolor="#E5EAF2",
+        gridcolor="#E7EFEC",
         gridwidth=1,
         zeroline=False,
         showline=True,
-        linecolor="#C5D0DE",
-        tickfont=dict(color="#46566D", size=11),
-        title_font=dict(color="#20365F", size=13),
+        linecolor="#C9DAD5",
+        tickfont=dict(color="#647C80", size=11),
+        title_font=dict(color="#173B4D", size=13),
         automargin=True,
     )
     fig.update_yaxes(
         showgrid=True,
-        gridcolor="#E5EAF2",
+        gridcolor="#E7EFEC",
         gridwidth=1,
         zeroline=False,
         showline=True,
-        linecolor="#C5D0DE",
-        tickfont=dict(color="#46566D", size=11),
-        title_font=dict(color="#20365F", size=13),
+        linecolor="#C9DAD5",
+        tickfont=dict(color="#647C80", size=11),
+        title_font=dict(color="#173B4D", size=13),
         automargin=True,
     )
     # Text labels, annotations and pie labels must remain legible on white surfaces.
@@ -473,65 +560,53 @@ def section_intro(text):
     )
 
 
+def styled_table(dataframe):
+    """En-tête bleu pétrole et lignes alternées pour les tableaux Pandas."""
+    if dataframe is None or dataframe.empty:
+        return dataframe
+    return dataframe.style.set_table_styles([
+        {"selector": "th", "props": [
+            ("background-color", "#173B4D"), ("color", "#FFFFFF"),
+            ("font-weight", "700"), ("border", "0")
+        ]},
+        {"selector": "td", "props": [
+            ("color", "#294B57"), ("border-bottom", "1px solid #E4ECE9")
+        ]},
+        {"selector": "tbody tr:nth-child(even)", "props": [
+            ("background-color", "#F0F6F4")
+        ]},
+        {"selector": "tbody tr:nth-child(odd)", "props": [
+            ("background-color", "#FFFFFF")
+        ]}
+    ])
+
+
 # ============================================================
 # 5. EN-TÊTE
 # ============================================================
 
 st.html("""
-<div style="
-    background: linear-gradient(115deg, #263B70 0%, #536DAA 58%, #9273AD 100%);
-    padding: 34px 36px;
-    border-radius: 18px;
-    color: white;
-    margin-bottom: 18px;
-    box-shadow: 0 8px 24px rgba(23,50,77,0.14);
-">
-
-    <div style="
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: 2.5px;
-        color: #E8DDF2;
-        margin-bottom: 12px;
-    ">
-        OBSERVATOIRE TERRITORIAL
-    </div>
-
-    <div style="
-        font-size: clamp(25px, 3vw, 38px);
-        font-weight: 800;
-        line-height: 1.2;
-        color: #FFFFFF;
-        margin-bottom: 12px;
-    ">
-        🚆 MOBILITÉ CASABLANCA–SETTAT
-    </div>
-
-    <div style="
-        font-size: 15px;
-        color: #F0EAF7;
-        max-width: 850px;
-        line-height: 1.6;
-    ">
-        Analyse territoriale des infrastructures, des flux
-        et de la performance des transports
-    </div>
-
-    <div style="
-        margin-top: 19px;
-        padding-top: 13px;
-        border-top: 1px solid rgba(255,255,255,0.25);
-        color: #F0EAF7;
-        font-size: 13px;
-    ">
-        <b>Période d'étude :</b> 2021–2025
-        &nbsp;&nbsp; | &nbsp;&nbsp;
-        <b>Territoire :</b> Région Casablanca–Settat
-    </div>
-
+<div style="position:relative;overflow:hidden;background:linear-gradient(112deg,#173B4D 0%,#1D5963 58%,#168C83 100%);
+padding:38px 40px;border-radius:20px;color:#FFFFFF;margin-bottom:20px;
+box-shadow:0 12px 30px rgba(23,59,77,.16);">
+  <div style="position:absolute;right:4%;top:-55px;width:280px;height:280px;border:1px solid rgba(255,255,255,.15);border-radius:50%;"></div>
+  <div style="position:absolute;right:10%;top:12px;width:170px;height:170px;border:1px solid rgba(255,255,255,.12);border-radius:50%;"></div>
+  <div style="font-size:12px;font-weight:800;letter-spacing:3px;color:#BCE6DE;margin-bottom:13px;">
+    CASABLANCA – SETTAT · ANALYTICS DASHBOARD
+  </div>
+  <div style="font-size:clamp(30px,4vw,46px);font-weight:800;line-height:1.12;letter-spacing:-1px;color:#FFFFFF;margin-bottom:13px;">
+    MOBILITY <span style="color:#8ED7C7;">INSIGHTS</span>
+  </div>
+  <div style="font-size:15px;color:#E8F5F2;max-width:760px;line-height:1.7;">
+    Comprendre les flux, comparer les réseaux et suivre la performance de la mobilité dans la région Casablanca–Settat.
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:22px;">
+    <span style="background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:30px;font-size:12px;color:#FFFFFF;">2021–2025</span>
+    <span style="background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:30px;font-size:12px;color:#FFFFFF;">4 réseaux étudiés</span>
+    <span style="background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:30px;font-size:12px;color:#FFFFFF;">Data &amp; territoires</span>
+  </div>
 </div>
 """)
-
 st.markdown(
     "Une plateforme interactive pour explorer les tendances de mobilité, "
     "comparer les réseaux et examiner la qualité des données disponibles."
@@ -542,8 +617,8 @@ st.markdown(
 # 6. FILTRES
 # ============================================================
 
-st.sidebar.markdown("## 🚆 Navigation")
-st.sidebar.caption("OBSERVATOIRE DE LA MOBILITÉ")
+st.sidebar.markdown("## MOBILITY INSIGHTS")
+st.sidebar.caption("CASABLANCA – SETTAT")
 st.sidebar.divider()
 st.sidebar.markdown("### Filtres d'analyse")
 
@@ -878,7 +953,7 @@ with tab1:
             y=volume_col,
             color="Mode",
             markers=True,
-            color_discrete_sequence=PALETTE,
+            color_discrete_map=MODE_COLORS,
             labels={
                 "Date": "Date",
                 volume_col: "Usagers ou véhicules / jour (estimés)",
@@ -913,7 +988,7 @@ with tab2:
             y=time_col,
             color="Mode",
             markers=True,
-            color_discrete_sequence=PALETTE,
+            color_discrete_map=MODE_COLORS,
             labels={
                 "Date": "Date",
                 time_col: "Temps moyen (minutes)",
@@ -941,7 +1016,7 @@ with tab3:
             y=sat_col,
             color="Mode",
             markers=True,
-            color_discrete_sequence=PALETTE,
+            color_discrete_map=MODE_COLORS,
             labels={
                 "Date": "Date",
                 sat_col: "Taux de saturation (%)",
@@ -1013,13 +1088,13 @@ with c1:
         x="Mode de transport",
         y="Temps moyen (min)",
         color="Mode de transport",
-        color_discrete_sequence=PALETTE,
+        color_discrete_map=MODE_COLORS,
         text_auto=".1f",
         title="Temps moyen de trajet par réseau"
     )
 
     fig.update_layout(showlegend=False)
-    fig.update_traces(textfont=dict(color="#20365F", size=12))
+    fig.update_traces(textfont=dict(color="#173B4D", size=12))
 
     st.plotly_chart(
         style_figure(fig),
@@ -1034,13 +1109,13 @@ with c2:
         x="Mode de transport",
         y="Saturation moyenne (%)",
         color="Mode de transport",
-        color_discrete_sequence=PALETTE,
+        color_discrete_map=MODE_COLORS,
         text_auto=".1f",
         title="Saturation moyenne par réseau"
     )
 
     fig.update_layout(showlegend=False)
-    fig.update_traces(textfont=dict(color="#20365F", size=12))
+    fig.update_traces(textfont=dict(color="#173B4D", size=12))
 
     st.plotly_chart(
         style_figure(fig),
@@ -1051,7 +1126,7 @@ with c2:
 st.subheader("Tableau comparatif")
 
 st.dataframe(
-    comparison_df.round(2),
+    styled_table(comparison_df.round(2)),
     use_container_width=True,
     hide_index=True
 )
@@ -1127,7 +1202,7 @@ with c1:
         y="Temps_Trajet_Moyen_Min",
         color="Mode",
         markers=True,
-        color_discrete_sequence=PALETTE,
+        color_discrete_map=MODE_COLORS,
         labels={
             "Annee": "Année",
             "Temps_Trajet_Moyen_Min": "Minutes",
@@ -1150,7 +1225,7 @@ with c2:
         y="Taux_Saturation_Pct",
         color="Mode",
         markers=True,
-        color_discrete_sequence=PALETTE,
+        color_discrete_map=MODE_COLORS,
         labels={
             "Annee": "Année",
             "Taux_Saturation_Pct": "Saturation (%)",
@@ -1170,7 +1245,7 @@ with st.expander("Consulter les tableaux annuels"):
     st.markdown("**Temps moyen annuel**")
 
     st.dataframe(
-        annual_time.round(2),
+        styled_table(annual_time.round(2)),
         use_container_width=True,
         hide_index=True
     )
@@ -1178,7 +1253,7 @@ with st.expander("Consulter les tableaux annuels"):
     st.markdown("**Saturation annuelle**")
 
     st.dataframe(
-        annual_sat.round(2),
+        styled_table(annual_sat.round(2)),
         use_container_width=True,
         hide_index=True
     )
@@ -1359,7 +1434,7 @@ if change_rows:
     change_df = pd.DataFrame(change_rows)
 
     st.dataframe(
-        change_df.round(2),
+        styled_table(change_df.round(2)),
         use_container_width=True,
         hide_index=True
     )
@@ -1431,7 +1506,7 @@ with q1:
         names="Statut",
         values="Nombre",
         hole=0.52,
-        color_discrete_sequence=PALETTE,
+        color_discrete_map=MODE_COLORS,
         title="Répartition des statuts des données"
     )
 
@@ -1548,7 +1623,7 @@ sources_df = (
 
 
 st.dataframe(
-    sources_df,
+    styled_table(sources_df),
     use_container_width=True,
     hide_index=True
 )
@@ -1661,7 +1736,7 @@ section_intro(
 with st.expander("Afficher les données filtrées"):
 
     st.dataframe(
-        filtered_df,
+        styled_table(filtered_df),
         use_container_width=True,
         hide_index=True
     )
@@ -1750,7 +1825,7 @@ st.divider()
 st.html("""
 <div class="footer">
 
-    <b>OBSERVATOIRE DE LA MOBILITÉ — CASABLANCA–SETTAT</b>
+    <b>MOBILITY INSIGHTS — CASABLANCA–SETTAT</b>
 
     <br><br>
 
